@@ -212,13 +212,13 @@ function Reveal({ question }: { question: Question }) {
   )
 }
 
-function describe(f: BankFilter) {
-  return [f.topic, f.subtopic, f.papers.join("/"), f.difficulties.length ? `difficulty ${f.difficulties.join(",")}` : "", f.search && `“${f.search}”`]
+export function describe(f: BankFilter) {
+  return [f.topics.join(" + "), f.subtopics.join(" + "), f.papers.join("/"), f.difficulties.length ? `difficulty ${f.difficulties.join(",")}` : "", f.search && `“${f.search}”`]
     .filter(Boolean)
     .join(", ")
 }
 
-function FilterPanel({
+export function FilterPanel({
   filter,
   set,
   tree,
@@ -274,8 +274,8 @@ function FilterPanel({
       <Group
         title="Topic"
         aside={
-          filter.topic ? (
-            <button type="button" className="text-accent hover:underline" onClick={() => set({ topic: null, subtopic: null })}>
+          filter.topics.length ? (
+            <button type="button" className="text-accent hover:underline" onClick={() => set({ topics: [], subtopics: [] })}>
               All
             </button>
           ) : null
@@ -283,12 +283,18 @@ function FilterPanel({
       >
         <ul className="-mx-2 flex flex-col">
           {tree.map((t) => {
-            const active = filter.topic === t.topic
+            const active = filter.topics.includes(t.topic)
             return (
               <li key={t.topic}>
                 <button
                   type="button"
-                  onClick={() => set({ topic: active ? null : t.topic, subtopic: null })}
+                  onClick={() =>
+                    set({
+                      topics: toggle(filter.topics, t.topic),
+                      // deselecting a topic also drops its subtopics
+                      subtopics: active ? filter.subtopics.filter((n) => !t.subtopics.some((s) => s.name === n)) : filter.subtopics,
+                    })
+                  }
                   aria-pressed={active}
                   className={cn(
                     "flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left transition-colors",
@@ -304,11 +310,11 @@ function FilterPanel({
                       <li key={s.name}>
                         <button
                           type="button"
-                          onClick={() => set({ subtopic: filter.subtopic === s.name ? null : s.name })}
-                          aria-pressed={filter.subtopic === s.name}
+                          onClick={() => set({ subtopics: toggle(filter.subtopics, s.name) })}
+                          aria-pressed={filter.subtopics.includes(s.name)}
                           className={cn(
                             "flex w-full justify-between rounded px-2 py-1 text-left",
-                            filter.subtopic === s.name ? "text-accent" : "text-ink-faint hover:text-ink",
+                            filter.subtopics.includes(s.name) ? "text-accent" : "text-ink-faint hover:text-ink",
                           )}
                         >
                           <span className="truncate">{s.name}</span>

@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { BookOpen, ChevronLeft, ChevronRight, Eraser, LineChart, ScrollText, Star, Timer } from "lucide-react"
-import { practiceStore } from "@/lib/session"
+import { createPortal } from "react-dom"
+import { BookOpen, ChevronLeft, ChevronRight, Eraser, LineChart, ScrollText, SlidersHorizontal, Star, Timer, X } from "lucide-react"
+import { bankFilterStore, practiceStore } from "@/lib/session"
+import { activeBankFilters, applyBankFilter, emptyBankFilter, topicTree, type BankFilter } from "@/lib/bank"
+import { describe, FilterPanel } from "./Bank"
 import { notesStore, progressStore, starredStore, toggleDock, useStore, type Outcome } from "@/lib/store"
 import { useRoute } from "@/lib/router"
 import { isTypingTarget } from "@/lib/keyboard"
@@ -131,6 +134,7 @@ export function Practice({
           </div>
           <ProgressStrip list={list} progress={progress} current={safeIndex} onJump={(i) => setIndex(i)} />
           <span className="num ml-auto text-[11.5px] text-ink-faint">{done} marked</span>
+          <PracticeFilters pool={pool} course={course} />
         </div>
 
         <PinnedTray />
@@ -386,5 +390,62 @@ function SketchPad() {
         <Eraser className="size-3.5" /> Clear
       </Btn>
     </div>
+  )
+}
+
+/** Filters for the practice set: the same filters as the bank (shared state); applying rebuilds the queue. */
+function PracticeFilters({ pool, course }: { pool: Question[]; course: string }) {
+  const [open, setOpen] = useState(false)
+  const filter = useStore(bankFilterStore)
+  const set = (patch: Partial<BankFilter>) => bankFilterStore.set((f) => ({ ...f, ...patch }))
+  const tree = useMemo(() => topicTree(pool), [pool])
+  const results = useMemo(() => applyBankFilter(pool, filter), [pool, filter])
+  const active = activeBankFilters(filter)
+  const narrowed = results.length !== pool.length
+  const apply = () => {
+    practiceStore.set(narrowed ? { ids: results.map((q) => q.id), label: describe(filter) || `All ${course}` } : { ids: [], label: "" })
+    window.history.replaceState(null, "", "#/practice")
+    setOpen(false)
+  }
+  return (
+    <>
+      <Btn onClick={() => setOpen(true)} aria-haspopup="dialog">
+        <SlidersHorizontal className="size-3.5" />
+        Filters{active ? <span className="num text-accent">{active}</span> : null}
+      </Btn>
+      {open
+        ? createPortal(
+        <div className="fixed inset-0 z-[90] flex justify-end bg-page/70" onClick={() => setOpen(false)}>
+          <div
+            className="flex h-full w-full max-w-[380px] flex-col border-l border-line bg-page"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Practice filters"
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
+          >
+            <div className="flex h-12 items-center justify-between border-b border-line px-4">
+              <span className="text-[13px] font-semibold">Practice filters</span>
+              <Btn tone="ghost" onClick={() => setOpen(false)} aria-label="Close filters">
+                <X className="size-4" />
+              </Btn>
+            </div>
+            <div className="flex-1 overflow-y-auto p-4">
+              <FilterPanel filter={filter} set={set} tree={tree} pool={pool} />
+            </div>
+            <div className="flex gap-2 border-t border-line p-3">
+              {narrowed ? (
+                <Btn onClick={() => bankFilterStore.set(emptyBankFilter)}>Clear</Btn>
+              ) : null}
+              <Btn tone="primary" className="flex-1" onClick={apply} disabled={!results.length}>
+                Practice {results.length} questions
+              </Btn>
+            </div>
+          </div>
+        </div>,
+            document.body,
+          )
+        : null}
+    </>
   )
 }

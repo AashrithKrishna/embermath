@@ -5,7 +5,7 @@ import { createStore } from "./store"
 export const bankFilterStore = createStore<BankFilter>(
   "mhqb.bankFilter",
   emptyBankFilter,
-  (v): v is BankFilter => typeof v === "object" && v !== null && "papers" in v && "difficulties" in v,
+  (v): v is BankFilter => typeof v === "object" && v !== null && "papers" in v && "difficulties" in v && Array.isArray((v as BankFilter).topics),
 )
 
 /** The ordered list Practice walks through. Empty ids = whole course. */

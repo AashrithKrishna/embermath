@@ -46,7 +46,7 @@ export function Home({ pool, course }: { pool: Question[]; course: string }) {
   const figures = pool.filter((q) => questionFigures(q).length > 0).length
 
   const openTopic = (topic: string, difficulty?: number) => {
-    bankFilterStore.set({ ...emptyBankFilter, topic, difficulties: difficulty ? [difficulty] : [] })
+    bankFilterStore.set({ ...emptyBankFilter, topics: [topic], difficulties: difficulty ? [difficulty] : [] })
     navigate("bank")
   }
 

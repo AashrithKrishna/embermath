@@ -23,6 +23,11 @@ describe("applyBankFilter", () => {
     expect(applyBankFilter(pool, { ...emptyBankFilter, figures: "with" }).map((q) => q.id)).toEqual(["c3"])
     expect(applyBankFilter(pool, { ...emptyBankFilter, search: "integrate calculus" }).map((q) => q.id)).toEqual(["b2"])
   })
+  it("combines several topics and subtopics", () => {
+    expect(applyBankFilter(pool, { ...emptyBankFilter, topics: ["Vectors", "Calculus"] })).toHaveLength(3)
+    expect(applyBankFilter(pool, { ...emptyBankFilter, topics: ["Vectors", "Calculus"], subtopics: ["Integration"] }).map((q) => q.id)).toEqual(["b2"])
+    expect(applyBankFilter(pool, { ...emptyBankFilter, topics: ["Calculus"], papers: ["Paper 1"] })).toHaveLength(0)
+  })
 })
 
 describe("helpers", () => {

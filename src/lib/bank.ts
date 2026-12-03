@@ -2,8 +2,8 @@ import { questionFigures, type Question } from "./questions"
 
 export interface BankFilter {
   search: string
-  topic: string | null
-  subtopic: string | null
+  topics: string[]
+  subtopics: string[]
   papers: string[]
   difficulties: number[]
   marksMin: number | null
@@ -13,8 +13,8 @@ export interface BankFilter {
 
 export const emptyBankFilter: BankFilter = {
   search: "",
-  topic: null,
-  subtopic: null,
+  topics: [],
+  subtopics: [],
   papers: [],
   difficulties: [],
   marksMin: null,
@@ -25,8 +25,8 @@ export const emptyBankFilter: BankFilter = {
 export function applyBankFilter(pool: Question[], f: BankFilter): Question[] {
   const terms = f.search.trim().toLowerCase().split(/\s+/).filter(Boolean)
   return pool.filter((q) => {
-    if (f.topic && q.topic !== f.topic) return false
-    if (f.subtopic && q.subtopic !== f.subtopic) return false
+    if (f.topics.length && !f.topics.includes(q.topic)) return false
+    if (f.subtopics.length && !f.subtopics.includes(q.subtopic ?? "")) return false
     if (f.papers.length && !f.papers.includes(q.paper ?? "")) return false
     if (f.difficulties.length && !f.difficulties.includes(q.difficulty)) return false
     if (f.marksMin !== null && q.marks < f.marksMin) return false
@@ -42,8 +42,8 @@ export function applyBankFilter(pool: Question[], f: BankFilter): Question[] {
 
 export function activeBankFilters(f: BankFilter): number {
   return (
-    (f.topic ? 1 : 0) +
-    (f.subtopic ? 1 : 0) +
+    f.topics.length +
+    f.subtopics.length +
     f.papers.length +
     f.difficulties.length +
     (f.marksMin !== null ? 1 : 0) +
