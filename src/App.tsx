@@ -29,6 +29,7 @@ const TITLES: Record<View, string> = {
 
 const SHORTCUTS: [string, string][] = [
   ["1 – 5", "Switch module"],
+  ["=", "Calculator (Desmos scientific, with an fx-CG100 guide)"],
   ["G", "Desmos graphing calculator"],
   ["B", "Formula booklet"],
   ["/", "Search the bank"],
@@ -83,6 +84,9 @@ export default function App() {
       } else if (route.view !== "landing" && (e.key === "g" || e.key === "G")) {
         e.preventDefault()
         toggleDock("desmos")
+      } else if (route.view !== "landing" && e.key === "=") {
+        e.preventDefault()
+        toggleDock("calc")
       } else if (route.view !== "landing" && (e.key === "b" || e.key === "B")) {
         e.preventDefault()
         toggleDock("booklet")

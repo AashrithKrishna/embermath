@@ -69,7 +69,7 @@ export const pinsStore = createStore<PinnedFormula[]>("mhqb.pins", [], (v): v is
 
 export const starredStore = createStore<string[]>("mhqb.starred", [], (v): v is string[] => Array.isArray(v))
 
-export type DockTab = "desmos" | "booklet"
+export type DockTab = "desmos" | "booklet" | "calc"
 export interface DockState {
   open: boolean
   tab: DockTab

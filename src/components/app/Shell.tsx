@@ -1,4 +1,4 @@
-import { BookOpen, FileStack, LayoutGrid, Layers, LineChart, NotebookPen, Timer } from "lucide-react"
+import { BookOpen, Calculator, FileStack, LayoutGrid, Layers, LineChart, NotebookPen, Timer } from "lucide-react"
 import type { View } from "@/lib/router"
 import { courseStore, dockStore, toggleDock, useStore, type Course } from "@/lib/store"
 import { cn } from "@/lib/utils"
@@ -44,6 +44,16 @@ export function Rail({ view, telemetry }: { view: View; telemetry: Telemetry }) 
     preview: { title: n.title, body: n.body, stat: stats[n.view], art: <ModuleArt kind={n.view} /> },
   }))
   const tools: DockItem[] = [
+    {
+      id: "calc",
+      label: "Calc",
+      onClick: () => toggleDock("calc"),
+      active: dock.open && dock.tab === "calc",
+      running: dock.open && dock.tab === "calc",
+      keyHint: "=",
+      icon: <Calculator className="size-[18px]" aria-hidden="true" />,
+      preview: { title: "Calculator", body: "Desmos scientific beside your work, with a guide to doing fx-CG100 jobs in Desmos.", art: <ModuleArt kind="desmos" /> },
+    },
     {
       id: "desmos",
       label: "Desmos",

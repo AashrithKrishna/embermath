@@ -3,11 +3,12 @@ import { extractGraphableExpression } from "@/lib/desmos"
 import type { Question } from "@/lib/questions"
 import { Btn } from "@/components/app/primitives"
 import { GraphSkeleton } from "@/components/app/Skeletons"
+import { dockStore } from "@/lib/store"
 
 const DESMOS_API_URL = "https://www.desmos.com/api/v1.9/calculator.js?apiKey=dcb31709b452b1cf9dc26972add0fda6"
 
 let scriptPromise: Promise<void> | null = null
-function loadDesmos(): Promise<void> {
+export function loadDesmos(): Promise<void> {
   if (window.Desmos) return Promise.resolve()
   if (!scriptPromise) {
     scriptPromise = new Promise<void>((resolve, reject) => {
@@ -23,6 +24,20 @@ function loadDesmos(): Promise<void> {
     })
   }
   return scriptPromise
+}
+
+let graph: DesmosCalculator | null = null
+let pending: string[] = []
+/** Adds lines to the graph calculator (the same line again replaces itself rather than clashing) and shows the Desmos tab. */
+export function sendToGraph(lines: string[]) {
+  pending.push(...lines)
+  flush()
+  dockStore.set((d) => ({ ...d, open: true, tab: "desmos" }))
+}
+function flush() {
+  if (!graph) return
+  for (const latex of pending) graph.setExpression({ id: `guide:${latex}`, latex })
+  pending = []
 }
 
 /**
@@ -55,6 +70,8 @@ export function DesmosPanel({ visible, question }: { visible: boolean; question:
         border: false,
         invertedColors: true,
       })
+      graph = calc.current
+      flush()
       setStatus("ready")
     }
     loadDesmos()

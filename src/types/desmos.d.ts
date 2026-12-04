@@ -18,6 +18,17 @@ declare global {
     destroy(): void
   }
 
+  interface DesmosScientificState {
+    expressions: { list: { id: string; latex?: string }[] }
+  }
+  interface DesmosScientific {
+    getState(): DesmosScientificState
+    setState(state: DesmosScientificState): void
+    observeEvent(event: "change", fn: () => void): void
+    resize(): void
+    destroy(): void
+  }
+
   interface DesmosColors {
     RED: string
     BLUE: string
@@ -33,6 +44,7 @@ declare global {
         element: HTMLElement,
         options?: Record<string, unknown>,
       ) => DesmosCalculator
+      ScientificCalculator: (element: HTMLElement, options?: Record<string, unknown>) => DesmosScientific
       Colors: DesmosColors
     }
   }

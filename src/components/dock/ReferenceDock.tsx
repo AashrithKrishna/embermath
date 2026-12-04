@@ -1,13 +1,15 @@
 import { useCallback, useRef } from "react"
-import { BookOpen, LineChart, X } from "lucide-react"
+import { BookOpen, Calculator as CalcIcon, LineChart, X } from "lucide-react"
 import { dockStore, useStore, type DockTab } from "@/lib/store"
 import type { Question } from "@/lib/questions"
 import { cn } from "@/lib/utils"
 import { Kbd } from "@/components/app/primitives"
 import { BookletPanel } from "./BookletPanel"
 import { DesmosPanel } from "./DesmosPanel"
+import { Calculator } from "./Calculator"
 
 const TABS: { id: DockTab; label: string; icon: typeof LineChart; key: string }[] = [
+  { id: "calc", label: "Calculator", icon: CalcIcon, key: "=" },
   { id: "desmos", label: "Desmos", icon: LineChart, key: "G" },
   { id: "booklet", label: "Formula booklet", icon: BookOpen, key: "B" },
 ]
@@ -92,6 +94,9 @@ export function ReferenceDock({ course, question }: { course: string; question: 
           )}
         >
           <DesmosPanel visible={dock.open && dock.tab === "desmos"} question={question} />
+        </div>
+        <div aria-hidden={dock.tab !== "calc"} inert={dock.tab !== "calc"} className={cn("absolute inset-0 overflow-hidden", dock.tab !== "calc" && "pointer-events-none opacity-0 [clip-path:inset(50%)]")}>
+          <Calculator visible={dock.open && dock.tab === "calc"} degrees={false} />
         </div>
         <div className={cn("absolute inset-0 z-10 bg-surface", dock.tab !== "booklet" && "hidden")}>
           <BookletPanel course={course} />
